@@ -1,18 +1,21 @@
+'use strict';
+
 const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
+  { ignores: ['coverage/'] },
   js.configs.recommended,
   {
-    files: ['index.js'],
     languageOptions: {
-      ecmaVersion: 2021,
+      ecmaVersion: 'latest',
       sourceType: 'commonjs',
       globals: globals.node,
     },
     rules: {
       'linebreak-style': ['error', 'unix'],
-      'no-var': 'off',
+      'no-var': 'error',
+      'prefer-const': 'error',
       'no-param-reassign': ['error', {
         props: true,
         ignorePropertyModificationsForRegex: ['^file$'],

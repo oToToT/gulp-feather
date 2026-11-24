@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feather fixture</title>
+  <script>
+    // Placeholders in scripts are only text: document.querySelector('<i data-feather="x"></i>')
+  </script>
+</head>
+<body>
+  <!-- <i data-feather="x"></i> in a comment is left alone -->
+  <nav>
+    <a href="/"><i data-feather="home"></i> Home</a>
+    <a href="/search?q=a&amp;b"><i data-feather="search" class="nav-icon" aria-hidden="true"></i></a>
+  </nav>
+
+  <p>Optional end tags and self-closing void elements are kept as written.
+  <p>Status: <span data-feather="check-circle" stroke-width="1.5"></span><br/>
+
+  <template id="row">
+    <li><i data-feather="trash-2"></i></li>
+  </template>
+</body>
+</html>

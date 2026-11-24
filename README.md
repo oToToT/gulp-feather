@@ -3,120 +3,119 @@
 [![version](https://img.shields.io/npm/v/gulp-feather?color=brightgreen&label=version)](https://www.npmjs.com/package/gulp-feather)
 ![Test Package](https://github.com/oToToT/gulp-feather/workflows/CI/badge.svg)
 
-## What is gulp-feather
+Render [Feather](https://feathericons.com) icons into your HTML at build time, so pages show icons without running `feather.replace()` in the browser.
 
-This package allows you to use [Feather](https://github.com/feathericons/feather) without executing any JavaScript on the client-side by rendereing icons on the server-side using [jsdom](https://github.com/jsdom/jsdom) with [gulp](https://gulpjs.com/).
+Every element with a `data-feather` attribute is replaced with the SVG for that icon. The rest of the file is left exactly as it was, byte for byte.
 
 ## Install
 
-Requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (since v0.2.0).
+Requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`.
 
 ```bash
-$ npm install --save-dev gulp-feather
+npm install --save-dev gulp-feather
 ```
 
 ## Usage
 
-> **Note:** This is directly copied from the [API Reference of Feather](https://github.com/feathericons/feather/blob/b15b4a7535d83172d7dee408b4cf099b0550bdcb/README.md)
+`gulpfile.js`
+
+```javascript
+const { src, dest } = require('gulp');
+const featherify = require('gulp-feather');
+
+function html() {
+  return src('src/**/*.html')
+    .pipe(featherify())
+    .pipe(dest('dist'));
+}
+
+exports.default = html;
+```
+
+Or, as an ES module in `gulpfile.mjs`:
+
+```javascript
+import gulp from 'gulp';
+import featherify from 'gulp-feather';
+
+export default function html() {
+  return gulp.src('src/**/*.html')
+    .pipe(featherify())
+    .pipe(gulp.dest('dist'));
+}
+```
+
+`src/index.html`
+
+```html
+<a href="/"><i data-feather="home"></i> Home</a>
+```
+
+`dist/index.html`
+
+```html
+<a href="/"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-home"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> Home</a>
+```
+
+## API
 
 ### `featherify([attrs])`
 
-Replaces all elements that have a `data-feather` attribute with SVG markup corresponding to the element's `data-feather` attribute value.
+Returns a stream to use with `.pipe()`.
 
-#### Parameters
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `attrs` (optional) | Object | Attributes to set on every `<svg>`. Values can be strings, numbers or booleans, and are escaped for you. `null` and `undefined` values are ignored. |
 
-| Name       | Type   | Description |
-| ---------- | ------ | ----------- |
-| `attrs` (optional)  | Object | Key-value pairs in the `attrs` object will be mapped to HTML attributes on the `<svg>` tag (e.g. `{ foo: 'bar' }` maps to `foo="bar"`). All default attributes on the `<svg>` tag can be overridden with the `attrs` object. |
+Each `<svg>` gets its attributes from three places. When an attribute is set in more than one, the later one wins:
 
-#### Usage
+1. The icon's defaults, such as `width="24"` and `stroke-width="2"`.
+2. The `attrs` passed to `featherify()`.
+3. The placeholder element's own attributes (except `data-feather`).
 
-Simple usage:
-
-`gulpfile.js`
-
-```javascript
-const gulp = require('gulp');
-const featherify = require('gulp-feather');
-
-gulp.task('html', function () {
-  gulp.src('./*.html')
-    .pipe(featherify())
-    .pipe(gulp.dest('./dest'));
-});
-
-gulp.task('default', ['html']);
-```
-
-`index.html`
-
-```html
-<i data-feather="circle"></i>
-```
-
-`dest/index.html`
-
-```html
-<svg class="feather feather-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
-```
-
-You can pass `featherify` an `attrs` object:
-
-`gulpfile.js`
+Class names from all three are combined, without duplicates.
 
 ```javascript
-const gulp = require('gulp');
-const featherify = require('gulp-feather');
-
-gulp.task('html', function () {
-  gulp.src('./*.html')
-    .pipe(featherify({ class: 'foo bar', 'stroke-width': 1 }))
-    .pipe(gulp.dest('./dest'));
-});
-
-gulp.task('default', ['html']);
+featherify({ class: 'icon', 'stroke-width': 1.5 })
 ```
-
-`index.html`
 
 ```html
-<i data-feather="circle"></i>
+<i data-feather="circle" id="status" class="big" stroke-width="1"></i>
 ```
 
-`dist/index.html`
+becomes
 
 ```html
-<svg class="feather feather-circle foo bar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle icon big" id="status"><circle cx="12" cy="12" r="10"></circle></svg>
 ```
 
-All attributes on the placeholder element (i.e. `<i>`) will be copied to the `<svg>` tag:
+## Placeholders
 
-`gulpfile.js`
+- Any element with a `data-feather` attribute is a placeholder. `<i>` is the usual choice. The value is the icon's name, as listed on [feathericons.com](https://feathericons.com).
+- The whole element is replaced, including anything inside it.
+- If a placeholder has no end tag, for example `<i data-feather="menu"/>` (HTML has no self-closing `<i>`), only the tag itself is replaced. Text after it is kept.
+- Placeholders inside `<template>` and `<noscript>` are rendered. Text that only looks like a placeholder inside `<script>`, `<style>`, `<textarea>` or a comment is left alone.
+- A placeholder with an unknown icon name is left unchanged, and a warning gives the file, line and column.
 
-```javascript
-const gulp = require('gulp');
-const featherify = require('gulp-feather');
+## Files
 
-gulp.task('html', function () {
-  gulp.src('./*.html')
-    .pipe(featherify())
-    .pipe(gulp.dest('./dest'));
-});
+- Full pages and partials both work. Nothing such as `<html>` or `<body>` is added.
+- Files in any ASCII-compatible encoding (UTF-8, Windows-1252, Shift_JIS, Big5 and so on) are copied through unchanged, including line endings and any byte order mark.
+- Streamed files (`src(glob, { buffer: false })`) are supported. Each file is read completely before it is written, because a placeholder can be anywhere in it.
 
-gulp.task('default', ['html']);
+## TypeScript
+
+Type definitions are included.
+
+```typescript
+import featherify = require('gulp-feather');
+// or, with esModuleInterop:
+import featherify from 'gulp-feather';
 ```
 
-`index.html`
+## Changelog
 
-```html
-<i data-feather="circle" id="my-circle" class="foo bar" stroke-width="1"></i>
-```
-
-`dist/index.html`
-
-```html
-<svg id="my-circle" class="feather feather-circle foo bar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
-```
+See [CHANGELOG.md](CHANGELOG.md), which lists the breaking changes in each release.
 
 ## Development
 
@@ -129,6 +128,8 @@ npm ci
 npm run linter
 npm test
 ```
+
+Tests use Node.js's built-in test runner, and `npm test` fails if coverage of `index.js` drops below 100%.
 
 ## License
 

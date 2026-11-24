@@ -1,11 +1,24 @@
 {
   "name": "gulp-feather",
-  "version": "0.2.0",
-  "description": "Render feathericons on the server-side using gulp",
+  "version": "0.3.0",
+  "description": "Render Feather icons into HTML at build time with gulp",
   "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "c8 --reporter=text mocha --recursive",
-    "linter": "eslint index.js"
+    "test": "node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
+    "linter": "eslint ."
   },
   "repository": {
     "type": "git",
@@ -17,9 +30,9 @@
     "icons",
     "ssr",
     "feather",
-    "icons",
     "feathericons",
-    "feather-icons"
+    "feather-icons",
+    "svg"
   ],
   "author": "oToToT",
   "license": "MIT",
@@ -29,22 +42,16 @@
   "homepage": "https://github.com/oToToT/gulp-feather#readme",
   "dependencies": {
     "feather-icons": "^4.29.2",
-    "jsdom": "^31.0.1",
-    "plugin-error": "^2.0.1",
-    "through2": "^5.0.12"
+    "parse5": "^8.1.1",
+    "plugin-error": "^2.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "c8": "^12.0.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
-    "mocha": "^12.0.3",
     "vinyl": "^3.0.1"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
-  },
-  "files": [
-    "index.js"
-  ]
+  }
 }
